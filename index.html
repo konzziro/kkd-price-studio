@@ -51,6 +51,18 @@
   .field label { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-2); margin-bottom: 6px; }
   .field label output { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
   input[type=range] { width: 100%; accent-color: var(--accent); }
+  .field label { align-items: center; }
+  .numbox { display: inline-flex; align-items: center; gap: 4px; }
+  .numbox input { width: 62px; text-align: right; border: 1px solid transparent; border-radius: 6px; padding: 3px 6px;
+                  font: inherit; font-weight: 600; color: var(--text); background: var(--bg);
+                  font-variant-numeric: tabular-nums; -moz-appearance: textfield; transition: border-color .15s, background .15s; }
+  .numbox input:hover { border-color: var(--line); }
+  .numbox input:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+  .numbox input::-webkit-inner-spin-button, .numbox input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .numbox .unit { font-size: 12px; color: var(--text-2); }
+  .hint { font-size: 11px; color: var(--text-2); text-align: right; max-height: 0; opacity: 0; overflow: hidden;
+          transition: opacity .15s, max-height .15s; }
+  .field:focus-within .hint { opacity: 1; max-height: 16px; }
   select, input[type=text] { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px;
                              font: inherit; background: var(--surface); color: var(--text); }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -157,23 +169,23 @@
 
       <div class="field"><input type="text" id="name" placeholder="Name"></div>
 
-      <div class="field"><label>Living area <output id="o_size"></output></label><input type="range" id="size"></div>
-      <div class="field only-house"><label>Lot width <output id="o_lot_w"></output></label><input type="range" id="lot_w"></div>
-      <div class="field only-apt"><label>External storage <output id="o_external_storage_m2"></output></label><input type="range" id="external_storage_m2"></div>
+      <div class="field"><label>Living area <span class="numbox"><input type="number" id="n_size" inputmode="decimal"><span class="unit">m²</span></span></label><input type="range" id="size"><div class="hint" id="h_size"></div></div>
+      <div class="field only-house"><label>Lot width <span class="numbox"><input type="number" id="n_lot_w" inputmode="decimal"><span class="unit">m</span></span></label><input type="range" id="lot_w"><div class="hint" id="h_lot_w"></div></div>
+      <div class="field only-apt"><label>External storage <span class="numbox"><input type="number" id="n_external_storage_m2" inputmode="decimal"><span class="unit">m²</span></span></label><input type="range" id="external_storage_m2"><div class="hint" id="h_external_storage_m2"></div></div>
 
       <div class="pair">
-        <div class="field"><label>Bathrooms <output id="o_bathrooms"></output></label><input type="range" id="bathrooms"></div>
-        <div class="field only-house"><label>Kitchens <output id="o_kitchens"></output></label><input type="range" id="kitchens"></div>
+        <div class="field"><label>Bathrooms <span class="numbox"><input type="number" id="n_bathrooms" inputmode="decimal"></span></label><input type="range" id="bathrooms"><div class="hint" id="h_bathrooms"></div></div>
+        <div class="field only-house"><label>Kitchens <span class="numbox"><input type="number" id="n_kitchens" inputmode="decimal"></span></label><input type="range" id="kitchens"><div class="hint" id="h_kitchens"></div></div>
       </div>
 
-      <div class="field"><label>Year built <output id="o_year"></output></label><input type="range" id="year"></div>
+      <div class="field"><label>Year built <span class="numbox"><input type="number" id="n_year" inputmode="decimal"></span></label><input type="range" id="year"><div class="hint" id="h_year"></div></div>
       <div class="pills"><button class="pill" id="renovated">Renovated</button></div>
-      <div class="field" id="renoField"><label>Renovated in <output id="o_renovated_year"></output></label><input type="range" id="renovated_year"></div>
+      <div class="field" id="renoField"><label>Renovated in <span class="numbox"><input type="number" id="n_renovated_year" inputmode="decimal"></span></label><input type="range" id="renovated_year"><div class="hint" id="h_renovated_year"></div></div>
 
       <div class="divider"></div>
-      <div class="field"><label>Condition <output id="o_condition_rating"></output></label><input type="range" id="condition_rating"></div>
-      <div class="field"><label>Storage <output id="o_storage_rating"></output></label><input type="range" id="storage_rating"></div>
-      <div class="field"><label>Sun <output id="o_sun_factor"></output></label><input type="range" id="sun_factor"></div>
+      <div class="field"><label>Condition <span class="numbox"><input type="number" id="n_condition_rating" inputmode="decimal"><span class="unit">/ 10</span></span></label><input type="range" id="condition_rating"><div class="hint" id="h_condition_rating"></div></div>
+      <div class="field"><label>Storage <span class="numbox"><input type="number" id="n_storage_rating" inputmode="decimal"><span class="unit">/ 10</span></span></label><input type="range" id="storage_rating"><div class="hint" id="h_storage_rating"></div></div>
+      <div class="field"><label>Sun <span class="numbox"><input type="number" id="n_sun_factor" inputmode="decimal"></span></label><input type="range" id="sun_factor"><div class="hint" id="h_sun_factor"></div></div>
 
       <div class="divider"></div>
       <div class="field"><label>District</label><select id="district"></select></div>
@@ -313,8 +325,26 @@ function setupSliders() {
     const el = $(f);
     el.step = cfg.step;
     el.addEventListener("input", () => { state[f] = +el.value; render(); });
+
+    // Zahlenfeld: Tippen -> Slider folgt (sobald der Wert im erlaubten Bereich liegt)
+    const n = $("n_" + f);
+    n.addEventListener("input", () => {
+      const v = parseFloat(n.value);
+      if (!isNaN(v) && v >= +el.min && v <= +el.max) { state[f] = v; render(); }
+    });
+    // Verlassen / Enter: auf erlaubten Bereich begrenzen
+    n.addEventListener("change", () => {
+      let v = parseFloat(n.value);
+      if (isNaN(v)) v = state[f];
+      v = Math.min(Math.max(v, +el.min), +el.max);
+      state[f] = +(Math.round(v / cfg.step) * cfg.step).toFixed(2);
+      render();
+      n.value = numText(f);
+    });
+    n.addEventListener("keydown", e => { if (e.key === "Enter") n.blur(); });
   }
 }
+const numText = f => f === "sun_factor" ? (+state[f]).toFixed(2) : String(state[f]);
 function syncSliders() {
   const r = K.ranges[state.type];
   for (const [f, cfg] of Object.entries(SLIDERS)) {
@@ -323,7 +353,10 @@ function syncSliders() {
     else { el.min = r[f].min; el.max = r[f].max; }
     if (f === "renovated_year" && state.renovated_year < state.year) state.renovated_year = state.year;
     el.value = state[f];
-    $("o_" + f).textContent = (f === "sun_factor" ? (+state[f]).toFixed(2) : state[f]) + cfg.unit;
+    const n = $("n_" + f);
+    n.min = el.min; n.max = el.max; n.step = cfg.step;
+    if (document.activeElement !== n) n.value = numText(f);   // nicht reinfunken, während jemand tippt
+    $("h_" + f).textContent = `${el.min} – ${el.max}`;
   }
 }
 function fillSelects() {
