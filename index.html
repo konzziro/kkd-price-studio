@@ -57,7 +57,16 @@
   .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
   .pill { border: 1px solid var(--line); background: var(--surface); padding: 7px 12px; border-radius: 999px;
           font: inherit; font-size: 13px; cursor: pointer; color: var(--text-2); }
-  .pill.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-strong); font-weight: 600; }
+  .pill { transition: background .2s, border-color .2s, color .2s, transform .1s; display: inline-flex; align-items: center; }
+  .pill::before { content: "✓"; display: inline-block; width: 0; opacity: 0; overflow: hidden; transform: scale(.4);
+                  transition: width .2s, opacity .2s, transform .2s, margin .2s; }
+  .pill:active { transform: scale(.94); }
+  .pill.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-strong); font-weight: 600;
+             animation: pop .28s ease-out; }
+  .pill.on::before { width: 14px; opacity: 1; transform: scale(1); margin-right: 3px; }
+  @keyframes pop { 0% { transform: scale(1); } 45% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  #renoField:not(.hidden) { animation: slideIn .25s ease-out; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
   .divider { height: 1px; background: var(--line); margin: 6px 0 16px; }
   .hidden { display: none !important; }
 
@@ -72,6 +81,11 @@
   .btn { border: 0; background: var(--text); color: #fff; font: inherit; font-weight: 600; padding: 11px 18px;
          border-radius: 10px; cursor: pointer; }
   .btn:hover { background: #333; }
+  .btn { transition: background .2s, transform .1s; }
+  .btn:active { transform: scale(.96); }
+  .btn.done { background: var(--good); }
+  tr.flash td { animation: flash 1.8s ease-out; }
+  @keyframes flash { 0%, 30% { background: var(--accent-soft); } 100% { background: transparent; } }
 
   /* Months */
   .months { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; align-items: end; height: 170px; position: relative; }
@@ -489,7 +503,14 @@ const mh = M.models.house.test_mae, ma = M.models.apartment.test_mae;
 $("badge").textContent = `Accuracy ±${fmtM(mh)} M houses · ±${fmtM(ma)} M apartments`;
 if (!selfTest()) $("footer").textContent = "Model check failed";
 
-$("addBtn").onclick = () => { portfolio.push(JSON.parse(JSON.stringify(state))); save(); renderPortfolio(); };
+$("addBtn").onclick = () => {
+  portfolio.push(JSON.parse(JSON.stringify(state))); save(); renderPortfolio();
+  const row = document.querySelector(`#portfolio tr[data-idx="${portfolio.length - 1}"]`);
+  row.scrollIntoView({ behavior: "smooth", block: "center" });
+  row.classList.add("flash");
+  const b = $("addBtn"); b.textContent = "Added ✓"; b.classList.add("done");
+  clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = "Add to portfolio"; b.classList.remove("done"); }, 1500);
+};
 $("resetBtn").onclick = () => { portfolio = examples(); save(); renderPortfolio(); };
 document.querySelectorAll("th.sortable").forEach(th => th.onclick = () => { sortKey = th.dataset.sort; renderPortfolio(); });
 $("agentToggle").onclick = () => { showAllAgents = !showAllAgents; renderAgents(); };
