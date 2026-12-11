@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KKD Price Studio</title>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --line: #e6e8ec;
+    --text: #191919;
+    --text-2: #666666;
+    --accent: #257de0;
+    --accent-strong: #1b64be;
+    --accent-soft: #e8f1fc;
+    --bar: #b6d5f8;
+    --good: #0a7d2c;
+    --bad: #c4282a;
+    --radius: 14px;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    color: var(--text);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 24px 28px 40px; }
+
+  /* Header */
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 40px; height: 40px; border-radius: 10px; background: var(--text); color: #fff;
+          display: grid; place-items: center; font-weight: 700; letter-spacing: .5px; }
+  h1 { font-size: 20px; margin: 0; font-weight: 650; }
+  .brand p { margin: 2px 0 0; color: var(--text-2); font-size: 13px; }
+  .badge { font-size: 12px; color: var(--text-2); background: var(--surface); border: 1px solid var(--line);
+           padding: 7px 12px; border-radius: 999px; }
+
+  /* Layout */
+  .grid { display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .stack { display: grid; gap: 20px; }
+  h2 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .6px; color: var(--text-2); margin: 0 0 14px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+  /* Form */
+  .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg); border-radius: 10px; padding: 4px; margin-bottom: 18px; }
+  .seg button { border: 0; background: transparent; padding: 9px; border-radius: 8px; font: inherit; font-weight: 600;
+                color: var(--text-2); cursor: pointer; }
+  .seg button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .field { margin-bottom: 14px; }
+  .field label { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-2); margin-bottom: 6px; }
+  .field label output { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  select, input[type=text] { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px;
+                             font: inherit; background: var(--surface); color: var(--text); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .pill { border: 1px solid var(--line); background: var(--surface); padding: 7px 12px; border-radius: 999px;
+          font: inherit; font-size: 13px; cursor: pointer; color: var(--text-2); }
+  .pill.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-strong); font-weight: 600; }
+  .divider { height: 1px; background: var(--line); margin: 6px 0 16px; }
+  .hidden { display: none !important; }
+
+  /* Hero */
+  .hero { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+  .hero .label { font-size: 13px; color: var(--text-2); margin-bottom: 4px; }
+  .hero .value { font-size: 56px; font-weight: 650; line-height: 1; letter-spacing: -1px; }
+  .hero .value small { font-size: 22px; font-weight: 600; color: var(--text-2); margin-left: 6px; letter-spacing: 0; }
+  .hero .meta { display: flex; gap: 28px; }
+  .hero .meta div span { display: block; font-size: 12px; color: var(--text-2); }
+  .hero .meta div b { font-size: 18px; font-weight: 600; }
+  .btn { border: 0; background: var(--text); color: #fff; font: inherit; font-weight: 600; padding: 11px 18px;
+         border-radius: 10px; cursor: pointer; }
+  .btn:hover { background: #333; }
+
+  /* Months */
+  .months { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; align-items: end; height: 170px; position: relative; }
+  .mcol { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; cursor: pointer; }
+  .mbar { width: 70%; max-width: 30px; background: var(--bar); border-radius: 4px 4px 0 0; transition: height .25s; }
+  .mcol:hover .mbar { background: #84b9f3; }
+  .mcol.sel .mbar { background: var(--accent); }
+  .mval { font-size: 11px; font-weight: 600; margin-bottom: 4px; min-height: 14px; font-variant-numeric: tabular-nums; }
+  .mlab { font-size: 11px; color: var(--text-2); margin-top: 6px; }
+  .mcol.sel .mlab { color: var(--text); font-weight: 600; }
+  .base { height: 1px; background: var(--line); margin-top: -1px; }
+  .note { font-size: 13px; color: var(--text-2); margin: 12px 0 0; }
+  .note b { color: var(--text); }
+  .tip { position: fixed; pointer-events: none; background: var(--text); color: #fff; font-size: 12px;
+         padding: 6px 9px; border-radius: 6px; opacity: 0; transition: opacity .1s; z-index: 9; white-space: nowrap; }
+
+  /* Ads */
+  .ads { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .ad { border: 1px solid var(--line); border-radius: 12px; padding: 14px; cursor: pointer; text-align: left;
+        background: var(--surface); font: inherit; }
+  .ad.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .ad .t { font-size: 13px; color: var(--text-2); }
+  .ad .p { font-size: 20px; font-weight: 650; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+  .ad .d { font-size: 12px; font-weight: 600; }
+  .up { color: var(--good); } .down { color: var(--bad); } .flat { color: var(--text-2); }
+
+  /* Tables */
+  .wide { margin-top: 20px; }
+  .thead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .thead h2 { margin: 0; }
+  .sub { font-size: 13px; color: var(--text-2); margin: -6px 0 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-size: 12px; font-weight: 600; color: var(--text-2); padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th.sortable { cursor: pointer; } th.sortable:hover { color: var(--text); }
+  td { padding: 10px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  td.num, th.num { text-align: right; }
+  tbody tr:hover { background: #fafbfc; }
+  tr.clickable { cursor: pointer; }
+  .rank { width: 22px; height: 22px; border-radius: 6px; display: inline-grid; place-items: center; font-size: 12px;
+          font-weight: 700; background: var(--bg); color: var(--text-2); }
+  .rank.top { background: var(--accent-soft); color: var(--accent-strong); }
+  .x { border: 0; background: transparent; color: var(--text-2); cursor: pointer; font-size: 16px; padding: 0 4px; }
+  .x:hover { color: var(--bad); }
+  .link { border: 0; background: transparent; color: var(--accent-strong); font: inherit; font-size: 13px; cursor: pointer; padding: 0; }
+  .empty { color: var(--text-2); font-size: 14px; padding: 14px 10px; }
+  footer { margin-top: 18px; font-size: 12px; color: var(--text-2); text-align: center; }
+
+  @media (max-width: 980px) { .grid, .row2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">KK</div>
+      <div><h1>KKD Price Studio</h1></div>
+    </div>
+    <div class="badge" id="badge"></div>
+  </header>
+
+  <div class="grid">
+    <!-- PROPERTY FORM -->
+    <section class="card">
+      <h2>Property</h2>
+      <div class="seg" id="typeSeg">
+        <button data-type="house" class="on">House</button>
+        <button data-type="apartment">Apartment</button>
+      </div>
+
+      <div class="field"><input type="text" id="name" placeholder="Name"></div>
+
+      <div class="field"><label>Living area <output id="o_size"></output></label><input type="range" id="size"></div>
+      <div class="field only-house"><label>Lot width <output id="o_lot_w"></output></label><input type="range" id="lot_w"></div>
+      <div class="field only-apt"><label>External storage <output id="o_external_storage_m2"></output></label><input type="range" id="external_storage_m2"></div>
+
+      <div class="pair">
+        <div class="field"><label>Bathrooms <output id="o_bathrooms"></output></label><input type="range" id="bathrooms"></div>
+        <div class="field only-house"><label>Kitchens <output id="o_kitchens"></output></label><input type="range" id="kitchens"></div>
+      </div>
+
+      <div class="field"><label>Year built <output id="o_year"></output></label><input type="range" id="year"></div>
+      <div class="pills"><button class="pill" id="renovated">Renovated</button></div>
+      <div class="field" id="renoField"><label>Renovated in <output id="o_renovated_year"></output></label><input type="range" id="renovated_year"></div>
+
+      <div class="divider"></div>
+      <div class="field"><label>Condition <output id="o_condition_rating"></output></label><input type="range" id="condition_rating"></div>
+      <div class="field"><label>Storage <output id="o_storage_rating"></output></label><input type="range" id="storage_rating"></div>
+      <div class="field"><label>Sun <output id="o_sun_factor"></output></label><input type="range" id="sun_factor"></div>
+
+      <div class="divider"></div>
+      <div class="field"><label>District</label><select id="district"></select></div>
+      <div class="field"><label>School</label><select id="school"></select></div>
+      <div class="field"><label>Color</label><select id="color"></select></div>
+      <div class="pills">
+        <button class="pill" id="parking">Parking</button>
+        <button class="pill" id="fireplace">Fireplace</button>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <div class="stack">
+      <section class="card hero">
+        <div>
+          <div class="label">Estimated market price</div>
+          <div class="value" id="price"></div>
+        </div>
+        <div class="meta">
+          <div><span>Likely range</span><b id="range"></b></div>
+          <div><span>Per m²</span><b id="perm2"></b></div>
+        </div>
+        <button class="btn" id="addBtn">Add to portfolio</button>
+      </section>
+
+      <div class="row2">
+        <section class="card">
+          <h2>Listing month</h2>
+          <div class="months" id="months"></div>
+          <div class="base"></div>
+          <p class="note" id="monthNote"></p>
+        </section>
+        <section class="card">
+          <h2>Ad package</h2>
+          <div class="ads" id="ads"></div>
+          <p class="note" id="adNote"></p>
+        </section>
+      </div>
+
+    <!-- PORTFOLIO -->
+      <section class="card">
+        <div class="thead"><h2>Portfolio</h2><button class="link" id="resetBtn">Reset examples</button></div>
+        <table>
+          <thead><tr>
+            <th>#</th><th>Name</th><th>Type</th><th class="num">Area</th><th>District</th><th>Month</th><th>Ad</th>
+            <th class="num sortable" data-sort="price">Estimate ▾</th><th class="num sortable" data-sort="perm2">Per m²</th><th></th>
+          </tr></thead>
+          <tbody id="portfolio"></tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+
+  <!-- AGENTS -->
+  <section class="card wide">
+    <div class="thead"><h2>Agents</h2><button class="link" id="agentToggle">Show all</button></div>
+    <table>
+      <thead><tr>
+        <th>#</th><th>Agent</th><th class="num">Above model value</th><th class="num">Days to sell</th>
+        <th class="num">Sold</th><th class="num">Listings</th>
+      </tr></thead>
+      <tbody id="agents"></tbody>
+    </table>
+  </section>
+
+  <footer id="footer"></footer>
+</div>
+<div class="tip" id="tip"></div>
+
+<script src="model.js"></script>
+<script>
+const K = window.KKD, M = K.model;
+const MONTHS = M.category_features.sold_in_month;
+const MONTH_SHORT = MONTHS.map(m => m.slice(0, 3));
+const ADS = M.category_features.advertisement;           // no, regular, premium
+const AD_LABEL = { no: "None", regular: "Regular", premium: "Premium" };
+const COLORS = M.category_features.color;
+const DIST = Object.fromEntries(K.districts.map(d => [d.id, d]));
+const SCHOOL = Object.fromEntries(K.schools.map(s => [s.id, s]));
+const $ = id => document.getElementById(id);
+
+// ---------- the model: same formula as predict() in train.py ----------
+function predict(p) {
+  const m = M.models[p.type];
+  const d = DIST[p.district_id], s = SCHOOL[p.school_id];
+  const v = {
+    size: p.size, lot_w: p.type === "house" ? p.lot_w : 0, bathrooms: p.bathrooms,
+    kitchens: p.type === "house" ? p.kitchens : 1,
+    external_storage_m2: p.type === "apartment" ? p.external_storage_m2 : 0,
+    year: p.year, last_renovated: p.renovated ? p.renovated_year : p.year,
+    condition_rating: p.condition_rating, storage_rating: p.storage_rating, sun_factor: p.sun_factor,
+    crime_rating: d.crime, transport_rating: d.transport, school_rating: s.rating,
+    is_apartment: p.type === "apartment" ? 1 : 0, parking: p.parking ? 1 : 0,
+    fireplace: p.fireplace ? 1 : 0, was_remodeled: p.renovated ? 1 : 0,
+  };
+  for (const [field, values] of Object.entries(M.category_features))
+    for (const value of values.slice(1)) v[`${field}=${value}`] = p[field] === value ? 1 : 0;
+  let y = m.b;
+  m.feature_names.forEach((n, i) => { y += m.w[i] * (v[n] - m.means[i]) / m.stds[i]; });
+  return Math.max(y, 0.05);   // Mio NOK
+}
+
+// ---------- formatting ----------
+const fmtM = x => x.toFixed(2);
+const fmtNok = x => Math.round(x).toLocaleString("en-US").replace(/,/g, " ");
+const fmtDelta = x => (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(2) + " M";
+const deltaClass = x => Math.abs(x) < 0.005 ? "flat" : x > 0 ? "up" : "down";
+
+// ---------- state ----------
+const SLIDERS = {
+  size: { step: 1, unit: " m²" }, lot_w: { step: 1, unit: " m" }, external_storage_m2: { step: 1, unit: " m²" },
+  bathrooms: { step: 1, unit: "" }, kitchens: { step: 1, unit: "" }, year: { step: 1, unit: "" },
+  condition_rating: { step: 1, unit: " / 10" }, storage_rating: { step: 1, unit: " / 10" },
+  sun_factor: { step: 0.01, unit: "" }, renovated_year: { step: 1, unit: "" },
+};
+let state = {};
+
+function defaults(type) {
+  const r = K.ranges[type];
+  const med = f => Math.round(r[f].median / SLIDERS[f].step) * SLIDERS[f].step;
+  const d = K.districts[0];
+  return {
+    type, name: "",
+    size: med("size"), lot_w: type === "house" ? med("lot_w") : 0, external_storage_m2: med("external_storage_m2"),
+    bathrooms: med("bathrooms"), kitchens: med("kitchens"), year: med("year"),
+    renovated: false, renovated_year: 2015,
+    condition_rating: med("condition_rating"), storage_rating: med("storage_rating"), sun_factor: +r.sun_factor.median.toFixed(2),
+    district_id: d.id, school_id: K.schools.find(s => s.district_id === d.id).id,
+    parking: type === "house", fireplace: false, color: "white",
+    sold_in_month: "June", advertisement: "no",
+  };
+}
+
+// ---------- form wiring ----------
+function setupSliders() {
+  for (const [f, cfg] of Object.entries(SLIDERS)) {
+    const el = $(f);
+    el.step = cfg.step;
+    el.addEventListener("input", () => { state[f] = +el.value; render(); });
+  }
+}
+function syncSliders() {
+  const r = K.ranges[state.type];
+  for (const [f, cfg] of Object.entries(SLIDERS)) {
+    const el = $(f);
+    if (f === "renovated_year") { el.min = state.year; el.max = 2022; }
+    else { el.min = r[f].min; el.max = r[f].max; }
+    if (f === "renovated_year" && state.renovated_year < state.year) state.renovated_year = state.year;
+    el.value = state[f];
+    $("o_" + f).textContent = (f === "sun_factor" ? (+state[f]).toFixed(2) : state[f]) + cfg.unit;
+  }
+}
+function fillSelects() {
+  $("district").innerHTML = K.districts.map(d =>
+    `<option value="${d.id}">${d.label}</option>`).join("");
+  $("color").innerHTML = COLORS.map(c => `<option value="${c}">${c[0].toUpperCase() + c.slice(1)}</option>`).join("");
+  $("district").onchange = e => {
+    state.district_id = e.target.value;
+    state.school_id = K.schools.find(s => s.district_id === state.district_id).id;
+    render();
+  };
+  $("school").onchange = e => { state.school_id = e.target.value; render(); };
+  $("color").onchange = e => { state.color = e.target.value; render(); };
+}
+function syncSelects() {
+  $("district").value = state.district_id;
+  $("school").innerHTML = K.schools.filter(s => s.district_id === state.district_id)
+    .map(s => `<option value="${s.id}">${s.label}</option>`).join("");
+  $("school").value = state.school_id;
+  $("color").value = state.color;
+}
+function setupToggles() {
+  for (const f of ["renovated", "parking", "fireplace"])
+    $(f).onclick = () => { state[f] = !state[f]; render(); };
+  document.querySelectorAll("#typeSeg button").forEach(b => b.onclick = () => {
+    const keep = { district_id: state.district_id, school_id: state.school_id, sold_in_month: state.sold_in_month,
+                   advertisement: state.advertisement, color: state.color, name: state.name };
+    state = Object.assign(defaults(b.dataset.type), keep);
+    render();
+  });
+  $("name").oninput = e => { state.name = e.target.value; };
+}
+
+// ---------- render ----------
+function render() {
+  document.querySelectorAll("#typeSeg button").forEach(b => b.classList.toggle("on", b.dataset.type === state.type));
+  document.querySelectorAll(".only-house").forEach(e => e.classList.toggle("hidden", state.type !== "house"));
+  document.querySelectorAll(".only-apt").forEach(e => e.classList.toggle("hidden", state.type !== "apartment"));
+  for (const f of ["renovated", "parking", "fireplace"]) $(f).classList.toggle("on", !!state[f]);
+  $("renoField").classList.toggle("hidden", !state.renovated);
+  $("name").value = state.name;
+  syncSliders(); syncSelects();
+
+  const price = predict(state);
+  const mae = M.models[state.type].test_mae;
+  $("price").innerHTML = `${fmtM(price)}<small>M NOK</small>`;
+  $("range").textContent = `${fmtM(Math.max(price - mae, 0))} – ${fmtM(price + mae)} M`;
+  $("perm2").textContent = `${fmtNok(price * 1e6 / state.size)} NOK`;
+
+  renderMonths(); renderAds();
+}
+
+function renderMonths() {
+  const vals = MONTHS.map(m => predict({ ...state, sold_in_month: m }));
+  const max = Math.max(...vals);
+  const best = vals.indexOf(max);
+  const sel = MONTHS.indexOf(state.sold_in_month);
+  $("months").innerHTML = vals.map((v, i) => `
+    <div class="mcol ${i === sel ? "sel" : ""}" data-i="${i}">
+      <div class="mval">${i === best || i === sel ? fmtM(v) : ""}</div>
+      <div class="mbar" style="height:${(v / max) * 120}px"></div>
+      <div class="mlab">${MONTH_SHORT[i]}</div>
+    </div>`).join("");
+  document.querySelectorAll(".mcol").forEach(c => {
+    const i = +c.dataset.i;
+    c.onclick = () => { state.sold_in_month = MONTHS[i]; render(); };
+    c.onmousemove = e => showTip(e, `${MONTHS[i]} · ${fmtM(vals[i])} M NOK`);
+    c.onmouseleave = hideTip;
+  });
+  $("monthNote").innerHTML = best === sel
+    ? `Best month: <b>${MONTHS[best]}</b>`
+    : `Best month: <b>${MONTHS[best]}</b> <b class="up">${fmtDelta(vals[best] - vals[sel])}</b>`;
+}
+
+function renderAds() {
+  const vals = ADS.map(a => predict({ ...state, advertisement: a }));
+  $("ads").innerHTML = ADS.map((a, i) => {
+    const d = vals[i] - vals[0];
+    return `<button class="ad ${state.advertisement === a ? "on" : ""}" data-a="${a}">
+      <div class="t">${AD_LABEL[a]}</div>
+      <div class="p">${fmtM(vals[i])} M</div>
+      <div class="d ${deltaClass(d)}">${i === 0 ? "baseline" : fmtDelta(d)}</div>
+    </button>`;
+  }).join("");
+  document.querySelectorAll(".ad").forEach(b => b.onclick = () => { state.advertisement = b.dataset.a; render(); });
+  const prem = vals[2] - vals[0];
+  $("adNote").innerHTML = `Fair Premium price: <b>≤ ${fmtNok(Math.round(prem * 100) * 10000)} NOK</b>`;
+}
+
+// ---------- tooltip ----------
+function showTip(e, text) { const t = $("tip"); t.textContent = text; t.style.left = e.clientX + 12 + "px"; t.style.top = e.clientY - 30 + "px"; t.style.opacity = 1; }
+function hideTip() { $("tip").style.opacity = 0; }
+
+// ---------- portfolio ----------
+const STORE = "kkd-portfolio-v1";
+let portfolio = [], sortKey = "price";
+
+function examples() {
+  const dists = K.districts;
+  const school = d => K.schools.find(s => s.district_id === d.id).id;
+  const a = Object.assign(defaults("house"), { name: "Family house", district_id: dists[1].id, school_id: school(dists[1]), parking: true });
+  const b = Object.assign(defaults("house"), { name: "Villa with garden", size: 300, lot_w: 150, bathrooms: 4, fireplace: true, condition_rating: 9,
+                                               district_id: dists[2].id, school_id: school(dists[2]), parking: true, advertisement: "premium" });
+  const c = Object.assign(defaults("apartment"), { name: "City studio", size: 30, district_id: dists[0].id, school_id: school(dists[0]), sold_in_month: "January" });
+  return [a, b, c];
+}
+function save() { localStorage.setItem(STORE, JSON.stringify(portfolio)); }
+function load() {
+  try { portfolio = JSON.parse(localStorage.getItem(STORE)) || examples(); } catch { portfolio = examples(); }
+}
+function renderPortfolio() {
+  const rows = portfolio.map((p, idx) => ({ p, idx, price: predict(p), perm2: predict(p) * 1e6 / p.size }))
+    .sort((x, y) => y[sortKey] - x[sortKey]);
+  document.querySelectorAll("th.sortable").forEach(th => {
+    th.textContent = (th.dataset.sort === "price" ? "Estimate" : "Per m²") + (th.dataset.sort === sortKey ? " ▾" : "");
+  });
+  $("portfolio").innerHTML = rows.length ? rows.map((r, i) => `
+    <tr class="clickable" data-idx="${r.idx}">
+      <td><span class="rank ${i < 3 ? "top" : ""}">${i + 1}</span></td>
+      <td>${escapeHtml(r.p.name || "Property " + (r.idx + 1))}</td>
+      <td>${r.p.type === "house" ? "House" : "Apartment"}</td>
+      <td class="num">${r.p.size} m²</td>
+      <td>${DIST[r.p.district_id].label}</td>
+      <td>${r.p.sold_in_month.slice(0, 3)}</td>
+      <td>${AD_LABEL[r.p.advertisement]}</td>
+      <td class="num"><b>${fmtM(r.price)} M</b></td>
+      <td class="num">${fmtNok(r.perm2)}</td>
+      <td class="num"><button class="x" data-del="${r.idx}" title="Remove">×</button></td>
+    </tr>`).join("") : `<tr><td colspan="10" class="empty">Empty</td></tr>`;
+  document.querySelectorAll("#portfolio tr.clickable").forEach(tr => tr.onclick = e => {
+    if (e.target.dataset.del !== undefined) return;
+    state = JSON.parse(JSON.stringify(portfolio[+tr.dataset.idx]));
+    render(); window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  document.querySelectorAll("[data-del]").forEach(b => b.onclick = e => {
+    e.stopPropagation(); portfolio.splice(+b.dataset.del, 1); save(); renderPortfolio();
+  });
+}
+function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+// ---------- agents ----------
+let showAllAgents = false;
+function renderAgents() {
+  const list = showAllAgents ? K.agents : K.agents.slice(0, 5);
+  $("agents").innerHTML = list.map((a, i) => `
+    <tr>
+      <td><span class="rank ${i < 3 ? "top" : ""}">${i + 1}</span></td>
+      <td>${a.name}</td>
+      <td class="num ${deltaClass(a.vs_model)}"><b>${a.vs_model >= 0 ? "+" : "−"}${Math.abs(a.vs_model * 100).toFixed(1)} %</b></td>
+      <td class="num">${a.days === null ? "–" : a.days.toFixed(1)}</td>
+      <td class="num">${Math.round(a.sold_share * 100)} %</td>
+      <td class="num">${a.listings}</td>
+    </tr>`).join("");
+  $("agentToggle").textContent = showAllAgents ? "Show top 5" : `Show all ${K.agents.length}`;
+}
+
+// ---------- self-test: JS must match Python ----------
+function selfTest() {
+  const h = K.selftest.house;
+  const p = {
+    type: h.is_apartment ? "apartment" : "house", size: h.size, lot_w: h.lot_w, bathrooms: h.bathrooms, kitchens: h.kitchens,
+    external_storage_m2: h.external_storage_m2, year: h.year, renovated: h.was_remodeled === 1, renovated_year: h.last_renovated,
+    condition_rating: h.condition_rating, storage_rating: h.storage_rating, sun_factor: h.sun_factor,
+    district_id: h.district_id, school_id: h.school_id, parking: h.parking === 1, fireplace: h.fireplace === 1,
+    color: h.color, sold_in_month: h.sold_in_month, advertisement: h.advertisement,
+  };
+  const diff = Math.abs(predict(p) - K.selftest.expected);
+  console.log(diff < 1e-6 ? "Model self-test OK" : "Model self-test FAILED, diff " + diff);
+  return diff < 1e-6;
+}
+
+// ---------- init ----------
+setupSliders(); fillSelects(); setupToggles();
+state = defaults("house");
+load(); render(); renderPortfolio(); renderAgents();
+const mh = M.models.house.test_mae, ma = M.models.apartment.test_mae;
+$("badge").textContent = `Accuracy ±${fmtM(mh)} M houses · ±${fmtM(ma)} M apartments`;
+if (!selfTest()) $("footer").textContent = "Model check failed";
+
+$("addBtn").onclick = () => { portfolio.push(JSON.parse(JSON.stringify(state))); save(); renderPortfolio(); };
+$("resetBtn").onclick = () => { portfolio = examples(); save(); renderPortfolio(); };
+document.querySelectorAll("th.sortable").forEach(th => th.onclick = () => { sortKey = th.dataset.sort; renderPortfolio(); });
+$("agentToggle").onclick = () => { showAllAgents = !showAllAgents; renderAgents(); };
+</script>
+</body>
+</html>
