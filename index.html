@@ -326,13 +326,13 @@ function setupSliders() {
     el.step = cfg.step;
     el.addEventListener("input", () => { state[f] = +el.value; render(); });
 
-    // Zahlenfeld: Tippen -> Slider folgt (sobald der Wert im erlaubten Bereich liegt)
+    // typing in the box moves the slider (once the value is in range)
     const n = $("n_" + f);
     n.addEventListener("input", () => {
       const v = parseFloat(n.value);
       if (!isNaN(v) && v >= +el.min && v <= +el.max) { state[f] = v; render(); }
     });
-    // Verlassen / Enter: auf erlaubten Bereich begrenzen
+    // on blur / enter: clamp to the allowed range
     n.addEventListener("change", () => {
       let v = parseFloat(n.value);
       if (isNaN(v)) v = state[f];
@@ -355,7 +355,7 @@ function syncSliders() {
     el.value = state[f];
     const n = $("n_" + f);
     n.min = el.min; n.max = el.max; n.step = cfg.step;
-    if (document.activeElement !== n) n.value = numText(f);   // nicht reinfunken, während jemand tippt
+    if (document.activeElement !== n) n.value = numText(f);   // don't overwrite while typing
     $("h_" + f).textContent = `${el.min} – ${el.max}`;
   }
 }
